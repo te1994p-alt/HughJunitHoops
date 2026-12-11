@@ -1,0 +1,33 @@
+name: Refresh NBA history
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 11,17 * * *'
+  push:
+    paths:
+      - 'scripts/collect-history.mjs'
+      - '.github/workflows/nba-history.yml'
+permissions:
+  contents: write
+concurrency:
+  group: nba-history
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/collect-history.mjs
+      - name: Publish history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history data/history.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh shared NBA history"
+          git pull --rebase
+          git push
