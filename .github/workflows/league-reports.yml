@@ -1,0 +1,28 @@
+name: Weekly league reports
+on:
+  schedule:
+    - cron: '23 13,19 * * 1,2'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: league-reports
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/collect-league-week.mjs
+      - run: |
+          if [ -n "$(git status --porcelain data/league-archive.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/league-archive.json
+            git commit -m "Publish verified weekly league results"
+            git pull --rebase
+            git push
+          fi
