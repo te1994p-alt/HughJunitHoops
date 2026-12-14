@@ -2,6 +2,10 @@ name: Weekly league reports
 on:
   schedule:
     - cron: '23 13,19 * * 1,2'
+  push:
+    paths:
+      - '.github/workflows/league-reports.yml'
+      - 'scripts/collect-league-week.mjs'
   workflow_dispatch:
 permissions:
   contents: write
